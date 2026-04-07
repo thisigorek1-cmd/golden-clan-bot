@@ -48,7 +48,7 @@ dp.include_router(luck_game.router)
 # ---------------- СТАРТ ----------------
 from menu import start_menu
 
-@dp.message(CommandStart())
+@dp.message(CommandStart(), F.chat.type == "private")
 async def start(message: Message):
 
     uid = message.from_user.id
