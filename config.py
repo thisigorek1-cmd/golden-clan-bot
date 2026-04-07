@@ -1,0 +1,13 @@
+# config.py
+
+TOKEN = "8682278017:AAHFZszW2Zi0gMzRo-6JJ88TsY7EpArVOAE"
+
+# PostgreSQL
+DB_HOST = "localhost"
+DB_PORT = 5432
+DB_USER = "postgres"
+DB_PASSWORD = "063400"
+DB_NAME = "eliz_v2"
+
+# Админы
+ADMINS = [8454715718, 6568591060]
