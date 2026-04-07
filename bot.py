@@ -46,7 +46,7 @@ dp.include_router(rules.router)
 dp.include_router(luck_game.router)
 
 # ---------------- СТАРТ ----------------
-from aiogram.types import FSInputFile
+from menu import start_menu
 
 @dp.message(CommandStart())
 async def start(message: Message):
@@ -57,20 +57,7 @@ async def start(message: Message):
 
     await database.add_user(uid, username, name)
 
-    photo = FSInputFile("assets/start.jpg")
-
-    await message.answer_photo(
-        photo=photo,
-        caption=(
-            f'👋 <a href="tg://user?id={uid}">{name}</a>, привет! Добро пожаловать в 𝙂𝙤𝙡𝙙𝙚𝙣 𝙘𝙡𝙖𝙣 ᴳᴼᴸᴰᴱᴺ ✨\n\n'
-            f'💎 Здесь тебя ждут:\n'
-            f'🎁 раздачи с повышенными наградами\n'
-            f'🏆 конкурсы и актив с бонусами ×2\n'
-            f'💰 реальные призы для участников\n\n'
-            f'🚀 будь активным — забирай максимум'
-        ),
-        reply_markup=menu.get_menu_kb()
-    )
+    await start_menu(message)
     
 # ---------------- MAIN ----------------
 async def main():
