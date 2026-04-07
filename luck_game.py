@@ -6,19 +6,21 @@ import database
 router = Router()
 
 # 🎮 СТАРТ ИГРЫ
-
 @router.message(F.text.lower() == "удача")
 async def luck_start(message: Message):
 
     uid = message.from_user.id
 
-    can = await database.can_play(uid)
+    # 🔥 получаем сколько осталось
+    remaining = await database.get_remaining_time(uid)
 
-    if not can:
-        return await message.answer("⏳ Подожди 1 час")
+    if remaining > 0:
+        mins = remaining // 60
+        secs = remaining % 60
 
-    # обновляем время игры
-    await database.update_last_play(uid)
+        return await message.answer(
+            f"⏳ След игра через {mins}м {secs}с"
+        )
 
     kb = InlineKeyboardMarkup(
         inline_keyboard=[
@@ -41,6 +43,9 @@ async def luck_start(message: Message):
 async def luck_pick(call: CallbackQuery):
 
     uid = call.from_user.id
+
+    # 🔥 ВОТ СЮДА переносим кулдаун
+    await database.update_last_play(uid)
 
     reward = random.choices(
         [2, 1, 0],

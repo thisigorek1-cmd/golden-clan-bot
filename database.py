@@ -100,7 +100,11 @@ async def add_chat(chat_id, title):
 from datetime import datetime
 
 # ⏳ ПРОВЕРКА КУЛДАУНА
-async def can_play(user_id):
+from datetime import datetime
+
+COOLDOWN = 3600  # 1 час
+
+async def get_remaining_time(user_id):
     async with pool.acquire() as conn:
         last = await conn.fetchval("""
             SELECT last_play FROM luck
@@ -108,16 +112,22 @@ async def can_play(user_id):
         """, user_id)
 
     if not last:
-        return True
+        return 0
 
-    return (datetime.utcnow() - last).total_seconds() >= 3600
+    now = datetime.utcnow()
+    diff = (now - last).total_seconds()
+
+    if diff >= COOLDOWN:
+        return 0
+
+    return int(COOLDOWN - diff)
 
 # 🕒 ОБНОВИТЬ ВРЕМЯ ИГРЫ
 async def update_last_play(user_id):
     async with pool.acquire() as conn:
         await conn.execute("""
-            INSERT INTO luck (user_id, last_play)
-            VALUES ($1, NOW())
+            INSERT INTO luck (user_id, date, last_play)
+            VALUES ($1, CURRENT_DATE, NOW())
             ON CONFLICT (user_id, date)
             DO UPDATE SET last_play = NOW()
         """, user_id)
@@ -126,8 +136,8 @@ async def update_last_play(user_id):
 async def add_luck_points(user_id, points):
     async with pool.acquire() as conn:
         await conn.execute("""
-            INSERT INTO luck (user_id, points)
-            VALUES ($1, $2)
+            INSERT INTO luck (user_id, date, points)
+            VALUES ($1, CURRENT_DATE, $2)
             ON CONFLICT (user_id, date)
             DO UPDATE SET points = luck.points + $2
         """, user_id, points)
