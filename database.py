@@ -97,8 +97,6 @@ async def add_chat(chat_id, title):
             ON CONFLICT (chat_id) DO NOTHING
         """, chat_id, title)
 
-from datetime import datetime
-
 # ⏳ ПРОВЕРКА КУЛДАУНА
 from datetime import datetime
 
@@ -114,7 +112,7 @@ async def get_remaining_time(user_id):
     if not last:
         return 0
 
-    now = datetime.utcnow()
+    now = datetime.now()
     diff = (now - last).total_seconds()
 
     if diff >= COOLDOWN:
