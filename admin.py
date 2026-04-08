@@ -24,6 +24,7 @@ class AdminState(StatesGroup):
     ban = State()
     unban = State()
     gift_user = State()
+    remove_top = State()
 
 # МЕНЮ
 def admin_menu():
@@ -32,6 +33,7 @@ def admin_menu():
         [InlineKeyboardButton(text="✅ Разбан", callback_data="adm_unban")],
         [InlineKeyboardButton(text="🎁 Выдать подарок", callback_data="adm_gift")],
         [InlineKeyboardButton(text="📊 Статистика", callback_data="adm_stats")],
+        [InlineKeyboardButton(text="❌ Удалить из топа", callback_data="adm_remove_top")],
     ])
 
 # СТАРТ АДМИНКИ
@@ -119,6 +121,14 @@ async def gift_start(call: CallbackQuery, state: FSMContext):
     await call.message.answer("Введи ID игрока")
     await call.answer()
 
+# ---------------- УДАЛИТЬ ИЗ ТОПА ----------------
+@router.callback_query(F.data == "adm_remove_top")
+async def remove_top_start(call: CallbackQuery, state: FSMContext):
+
+    await state.set_state(AdminState.remove_top)
+    await call.message.answer("Введи ID игрока")
+    await call.answer()
+
 @router.message(AdminState.gift_user)
 async def gift_choose(message: Message, state: FSMContext):
 
@@ -192,6 +202,22 @@ async def send_gift(call: CallbackQuery, state: FSMContext):
 
     await state.clear()
     await call.answer()
+
+@router.message(AdminState.remove_top)
+async def remove_top_process(message: Message, state: FSMContext):
+
+    if not message.text.isdigit():
+        return await message.answer("ID должен быть числом")
+
+    uid = int(message.text)
+
+    async with database.pool.acquire() as conn:
+        await conn.execute("""
+            DELETE FROM luck WHERE user_id=$1 AND date=CURRENT_DATE
+        """, uid)
+
+    await message.answer(f"❌ Игрок {uid} удален из топа")
+    await state.clear()
 
 # ---------------- СТАТИСТИКА ----------------
 @router.callback_query(F.data == "adm_stats")
