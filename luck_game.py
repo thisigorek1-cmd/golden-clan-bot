@@ -9,6 +9,9 @@ router = Router()
 @router.message(F.text.lower() == "удача")
 async def luck_start(message: Message):
 
+    if message.chat.type == "private":
+        return await message.answer("❌ Только в чатах")
+
     uid = message.from_user.id
 
     # 🔥 получаем сколько осталось
@@ -41,6 +44,9 @@ async def luck_start(message: Message):
 # 🎯 ВЫБОР
 @router.callback_query(F.data.startswith("luck:"))
 async def luck_pick(call: CallbackQuery):
+
+    if call.message.chat.type == "private":
+        return await call.answer("❌ Только в чатах", show_alert=True)
 
     uid = call.from_user.id
 
